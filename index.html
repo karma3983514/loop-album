@@ -457,21 +457,26 @@ async function importAlbum(ents){
   its.forEach((x,i)=>{
     if(!x.video)return;
     const k=ents.findIndex((e,j)=>!used.has(j)&&sameItem(e,x));
-    if(k>=0){used.add(k);pairs.push([i,ents[k]])}
+    if(k>=0){used.add(k);pairs.push([i,ents[k],k])}
   });
   const un=ents.filter((e,j)=>!used.has(j));
   if(!pairs.length){showMsg([{t:'一致する動画がありませんでした',l:un.map(e=>e.n),n:'ファイル名（元の名前を含む）やサイズが一致する動画にだけ読み込めます。'}]);return}
   const ow=pairs.filter(([i])=>customSegs(its[i]).length);
   if(ow.length){
     const lines=[pairs.length+'件の動画に読み込みます。'].concat(ow.slice(0,5).map(([i])=>'・'+its[i].n+'（変更済み'+customSegs(its[i]).length+'区間が上書き）')).concat(ow.length>5?['ほか'+(ow.length-5)+'件']:[]);
-    const ok=await confirmDlg('ループ設定を上書きしますか？',lines,'上書きすると元に戻せません。','上書きする');
+    const ok=await confirmDlg('ループ設定を上書きしますか？',lines.concat(['並び順もJSONファイルの順に変更されます。']),'上書きすると元に戻せません。','上書きする');
     if(!ok)return;
   }
   const a2=albums.get(detailId);if(!a2)return;
   const arr=[...(a2.items||[])];
   pairs.forEach(([i,e])=>{if(arr[i])arr[i]={...arr[i],loop:e.loop,rep:e.rep||1,segs:e.segs.map(g=>({...g}))}});
+  // JSONファイルの並び順に合わせて、一致した動画を並び替える（一致しなかった項目の位置はそのまま）
+  const slots=pairs.map(([i])=>i).sort((x,y)=>x-y);
+  const ordered=[...pairs].sort((p,q)=>p[2]-q[2]).map(([i])=>arr[i]);
+  const reordered=slots.some((s,k)=>ordered[k]!==arr[s]);
+  slots.forEach((s,k)=>{arr[s]=ordered[k]});
   commitDetail(a2,arr);
-  showMsg([{t:pairs.length+'件の動画にループ設定を読み込みました',l:[]}].concat(un.length?[{t:'一致せず読み込まなかった設定（'+un.length+'件）',l:un.map(e=>e.n)}]:[]));
+  showMsg([{t:pairs.length+'件の動画にループ設定を読み込みました',l:reordered?['並び順をJSONファイルの順に変更しました']:[]}].concat(un.length?[{t:'一致せず読み込まなかった設定（'+un.length+'件）',l:un.map(e=>e.n)}]:[]));
 }
 async function bulkLoop(v){
   const a=albums.get(detailId);if(!a)return;
