@@ -5,16 +5,16 @@
 <meta name="description" content="端末内の写真・動画を、アップロードせずにアルバム化してループ再生できるWebアプリ">
 <style>
 :root{color-scheme:dark;--bg:#000;--fg:#f2f2f7;--mut:#98989f;--pnl:#1c1c1e;--line:#3a3a3c;--acc:#0a84ff;--on:#30d158;--bad:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;height:100dvh;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;overflow:hidden}
 [hidden]{display:none!important}
-.btn{background:var(--pnl);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn{min-height:40px;touch-action:manipulation;background:var(--pnl);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .btn:disabled{opacity:.35}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.bad{color:var(--bad)}
 .btn[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#000;font-weight:600}
-input{font:inherit}
+input{font:inherit;font-size:16px;touch-action:manipulation}
 /* ホーム */
 #home{flex:1;overflow-y:auto;padding:14px}
 .hh{display:flex;align-items:baseline;justify-content:space-between}
@@ -28,10 +28,10 @@ h1{font-size:22px;margin:0 0 10px}
 .note{color:var(--mut);font-size:13px;margin-top:18px}
 /* ビューア */
 #viewer{flex:1;min-height:0;position:relative;overflow:hidden}
-.vh{display:flex;align-items:center;gap:8px;padding:6px 12px 0}
+.vh{display:flex;align-items:center;gap:8px;padding:6px 12px 2px}
 #ttl{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cnt{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
-.tb{display:flex;gap:6px;align-items:center;padding:6px 12px;flex-wrap:wrap}
+.tb{display:flex;gap:6px;align-items:center;padding:4px 12px;flex-wrap:wrap}
 .tb .btn{padding:7px 10px;font-size:13px}
 #st{font-size:12px;color:var(--mut);margin-left:auto}
 .sec{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:3px;white-space:nowrap}
@@ -61,7 +61,7 @@ h1{font-size:22px;margin:0 0 10px}
 .bb{display:flex;justify-content:center;padding:8px 12px}
 .bb .btn{background:rgba(28,28,30,.9)}
 .bb .btn[aria-pressed=true]{background:var(--on)}
-#fname{padding:0 12px 6px;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fname{padding:2px 12px 4px;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg.act{outline:1px solid var(--on);border-radius:8px}
 .seg b{color:var(--mut);text-align:center;font-size:14px}
 .seg input{min-width:0;width:100%;background:#000;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 4px;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
@@ -71,8 +71,8 @@ h1{font-size:22px;margin:0 0 10px}
 #setbody{overflow-y:auto;max-height:70vh}
 #loop{display:flex;flex-direction:column;max-height:80vh}
 #loop .top,#loop .hint{flex:none}
-#segs{max-height:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.grip{height:20px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;flex:none}
+#segs{max-height:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:28px;scroll-padding-bottom:28px}
+.grip{height:14px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;flex:none}
 .grip::after{content:"";width:48px;height:5px;border-radius:3px;background:var(--mut)}
 .chip{border-radius:20px;background:rgba(28,28,30,.92);pointer-events:auto}
 #topChip{position:absolute;top:8px;left:8px}
@@ -90,7 +90,7 @@ h1{font-size:22px;margin:0 0 10px}
 #viewer #uiTop{max-height:40vh;overflow-y:auto;border-bottom:1px solid var(--line)}
 #viewer #uiBot{border-top:1px solid var(--line)}
 #viewer #uiTop.min{width:auto;height:auto;overflow:visible}
-#setbody{max-height:30vh}
+#setbody{max-height:34dvh}
 #loop{max-height:78dvh}
 #viewer #topChip,#viewer #botChip{position:static;display:block;margin:6px 12px}
 #viewer #uiBot #loop{background:var(--pnl)}
@@ -133,7 +133,7 @@ html.rot{padding:0}
 #hudTop .btn{padding:8px 10px}
 #hudTop .btn.pri{background:var(--acc)}
 /* 横画面：動画の上に重ねず、上下に並べて配置する（動画の描画レイヤーに隠されないようにするため） */
-#stage{z-index:0;isolation:isolate;min-height:80px}
+#stage{z-index:0;isolation:isolate;min-height:56px}
 #viewer.land #hudTop{display:flex;order:0;flex:none;align-items:center;gap:6px;padding:6px 10px;background:var(--pnl);border-bottom:1px solid var(--line)}
 #viewer.land #uiTop{order:1}
 #viewer.land #stage{order:2}
@@ -151,6 +151,12 @@ html.rot{padding:0}
 .mvrow small{color:var(--mut)}
 #mvname{width:100%;background:#000;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:15px}
 #mverr{color:var(--bad);font-size:13px;min-height:1.2em;margin:4px 0 8px;text-align:left}
+/* Safari下部UI対策：ループ設定は画面内に収まるよう縮み、区間リストが内部でスクロールする */
+#viewer:not(.land) #uiBot{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#viewer:not(.land) #botFull{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+#viewer:not(.land) #loop{flex:0 1 auto;min-height:0}
+#dbar{position:sticky;top:-14px;z-index:2;background:var(--bg);padding:8px 0 2px}
+.seg input{font-size:16px}
 </style></head><body>
 
 <div id="home">
@@ -166,8 +172,8 @@ html.rot{padding:0}
  <div class="hh"><button class="btn" id="dback">‹ 一覧</button></div>
  <h1 id="dttl" style="margin-top:10px"></h1>
  <p class="note" id="dsum" style="margin:0 0 12px"></p>
- <div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="dexp">ループ設定を書き出す</button><button class="btn" id="dimp">ループ設定を読み込む</button><button class="btn" id="dlpOn">全動画のループをON</button><button class="btn" id="dlpOff">全動画のループをOFF</button></div>
- <div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label class="sec" style="font-size:14px"><input type="checkbox" id="dall" style="width:20px;height:20px">全選択</label><button class="btn" id="dcp">選択をコピー</button><button class="btn" id="dmv">選択を移動</button></div>
+ <div id="dbar"><div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn pri" id="dadd">＋ 写真・動画を追加</button><button class="btn" id="dexp">ループ設定を書き出す</button><button class="btn" id="dimp">ループ設定を読み込む</button><button class="btn" id="dlpOn">全動画のループをON</button><button class="btn" id="dlpOff">全動画のループをOFF</button></div>
+ <div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label class="sec" style="font-size:14px"><input type="checkbox" id="dall" style="width:20px;height:20px">全選択</label><button class="btn" id="dcp">選択をコピー</button><button class="btn" id="dmv">選択を移動</button></div></div>
  <div id="dlist"></div>
 </div>
 
@@ -180,12 +186,10 @@ html.rot{padding:0}
      <button class="btn" id="ss" aria-pressed="false">スライド OFF</button>
      <label class="sec">写真<input id="sec" type="number" min="1" max="600" value="3" inputmode="numeric">秒</label>
      <label class="sec" title="写真は表示時間をN倍、動画は全体をNセット再生">この項目 ×<input id="repi" type="number" min="1" max="99" value="1" inputmode="numeric">回</label>
-     <button class="btn pri" id="add">＋ 追加</button>
      <button class="btn" id="link">ファイルを合わせる</button>
      <label class="sec"><input type="checkbox" class="fzon">あいまい一致</label><label class="sec">一致率<input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</label>
      <span id="st"></span>
     </div></div>
-    <div class="grip" id="gripTop" title="ドラッグで高さを変更"></div>
    </div>
    <div id="fname"></div>
   </div>
@@ -367,7 +371,7 @@ function renderDetail(){
   $('#dsum').textContent=its.length+'件（写真 '+(its.length-vids.length)+'・動画 '+vids.length+'） 合計 '+fmtSize(tsz)+(vids.length?' ・ 動画の合計時間 '+fmt(tdur)+(unk?'＋未取得'+unk+'件':''):'')+(its.some(x=>x.sx)?' ・ スライドショー対象外 '+its.filter(x=>x.sx).length+'件':'');
   $('#dlist').innerHTML=its.length?its.map((x,i)=>{
     const cs=customSegs(x).length;
-    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button>${x.video?`<button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button>`:''}<button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn" data-a="rn">名前を変更</button>${x.video?`<button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button>`:''}<button class="btn bad" data-a="rm">× 外す</button></div>`}).join(''):'<p class="note">項目がありません。</p>';
+    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button>${x.video?`<button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button>`:''}<button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="rn">名前を変更</button>${x.video?`<button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button>`:''}<button class="btn bad" data-a="rm">× 外す</button></div>`}).join(''):'<p class="note">項目がありません。</p>';
 }
 function commitDetail(a,arr){
   a.items=arr;a.updated=Date.now();renderDetail();
@@ -396,6 +400,7 @@ $('#dlist').addEventListener('click',async e=>{
     const arr=[...(a.items||[])];if(!arr[i])return;
     arr[i]={...arr[i],sx:!arr[i].sx};commitDetail(a,arr);return;
   }
+  if(act==='open'){openAlbum(detailId,i);return}
   if(act==='rn'){renameItem(a,i);return}
   if(act==='lexp'){const x=(a.items||[])[i];if(x)doExport(a.name,[x],safeName(dispName(x))+'_loops.json');return}
   if(act==='limp'){impMode='detail';impIdx=i;$('#impfile').click();return}
@@ -620,15 +625,16 @@ function addItem(o){
   const d=document.createElement('div');d.className='slide';pager.appendChild(d);
   const it={...o,el:d,f:null,url:null,m:null,si:0};items.push(it);return it;
 }
-function openAlbum(id){
+function openAlbum(id,idx){
   const a=albums.get(id);if(!a)return;
   A={id,name:a.name};items.length=0;pager.innerHTML='';cur=0;dirty=false;setStat('');
   $('#sec').value=a.sec||3;$('#ttl').textContent=a.name;
   (a.items||[]).forEach(x=>addItem({n:x.n,dn:x.dn||'',lm:+x.lm||0,rep:Math.max(1,Math.min(99,Math.round(+x.rep)||1)),sx:!!x.sx,on:x.on||(isBadName(x.n)?x.n:''),sz:x.sz,d:+x.d||0,video:!!x.video,loop:!!x.loop,segs:(x.segs&&x.segs.length)?x.segs.map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,{d:+x.d||0}),x:Math.max(1,Math.min(99,Math.round(+g.x)||1))})):[{s:0,e:null}]}));
   autoLink();probeAll();
-  $('#home').hidden=true;$('#viewer').hidden=false;
+  $('#home').hidden=true;$('#detail').hidden=true;$('#viewer').hidden=false;
   $('#empty').hidden=items.length>0;
-  pager.scrollTo({left:0,behavior:'instant'});update(true);
+  cur=Math.max(0,Math.min(idx||0,items.length-1));
+  pager.scrollTo({left:cur*pager.clientWidth,behavior:'instant'});update(true);
 }
 $('#back').onclick=async()=>{
   await flush();
@@ -651,7 +657,8 @@ function fzChange(e){
 }
 document.addEventListener('change',fzChange);
 const pick=m=>{pickMode=m;inp.click()};
-$('#add').onclick=$('#add2').onclick=()=>pick('add');
+$('#add2').onclick=()=>pick('add');
+$('#dadd').onclick=()=>pick('dadd');
 $('#link').onclick=()=>pick('link');
 $('#pool').onclick=()=>pick('pool');
 let setOpen=false,loopOpen=false;
@@ -661,7 +668,6 @@ const saveUI=()=>{try{localStorage.setItem('ui',JSON.stringify({topH:ui.topH,loo
 function applyUI(){
   $('#topFull').hidden=ui.topMin;$('#topChip').hidden=!ui.topMin;$('#uiTop').classList.toggle('min',ui.topMin);
   $('#botFull').hidden=ui.botMin;$('#botChip').hidden=!ui.botMin;$('#uiBot').classList.toggle('min',ui.botMin);
-  if(ui.topH)$('#setbody').style.height=ui.topH+'px';
   if(ui.loopH)$('#loop').style.height=ui.loopH+'px';
 }
 $('#topMin').onclick=()=>{ui.topMin=true;applyUI()};
@@ -679,8 +685,7 @@ function grip(el,get,set,dir){
     el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   });
 }
-grip($('#gripTop'),()=>$('#setbody').getBoundingClientRect().height,h=>{ui.topH=Math.round(Math.min(innerHeight*.3,Math.max(60,h)));$('#setbody').style.height=ui.topH+'px'},1);
-grip($('#gripBot'),()=>$('#loop').getBoundingClientRect().height,h=>{ui.loopH=Math.round(Math.min(innerHeight*.78,Math.max(120,h)));$('#loop').style.height=ui.loopH+'px'},-1);
+grip($('#gripBot'),()=>$('#loop').getBoundingClientRect().height,h=>{ui.loopH=Math.round(Math.min(innerHeight*.62,Math.max(120,h)));$('#loop').style.height=ui.loopH+'px'},-1);
 pager.addEventListener('click',e=>{
   if(e.target.closest('.pick')){pick('link');return}
   if(!items.length)return;
@@ -734,9 +739,9 @@ function showMsg(blocks){
   $('#msg').hidden=false;
 }
 $('#msgok').onclick=()=>{$('#msg').hidden=true};
-function findDup(f){
+function findDup(f,list){
   const k=stem(f.name),v=isVid(f),th=fz.pct/100,bad=isBadName(f.name);let best=null,bp=0;
-  for(const x of items){
+  for(const x of (list||items)){
     if(x.video!==v)continue;
     if(bad&&x.on&&(x.on===f.name||(x.sz&&x.sz===f.size)))return{it:x,pct:100,why:'（名前取得前の名前・サイズが一致）'};
     if(stem(x.n)===k)return{it:x,pct:100};
@@ -748,7 +753,7 @@ function findDup(f){
   }
   return best?{it:best,pct:Math.round(bp*100)}:null;
 }
-function nameDialog(files){
+function nameDialog(files,list){
   return new Promise(res=>{
     let mode='one',prefix='';const n=files.length,vals=[];
     const pad=Math.max(3,String(n).length);
@@ -778,7 +783,7 @@ function nameDialog(files){
       const nm=names(),seen=new Set();
       for(let k=0;k<n;k++){
         const key=(isVid(files[k])?'v:':'p:')+stem(nm[k]);
-        if(seen.has(key)||items.some(x=>x.video===isVid(files[k])&&stem(x.n)===stem(nm[k]))){
+        if(seen.has(key)||(list||items).some(x=>x.video===isVid(files[k])&&stem(x.n)===stem(nm[k]))){
           $('#nmerr').textContent='名前が重複しています：'+nm[k]+'（別の名前にしてください）';return;
         }
         seen.add(key);
@@ -806,6 +811,28 @@ inp.onchange=async()=>{
   $('#pc').textContent='読み込み済み '+pool.length+'件';
   const needDur=fs.filter(f=>isBadName(f.name)&&isVid(f)&&f._d===undefined);
   if(needDur.length)await probeFileDurs(needDur);
+  if(pickMode==='dadd'){
+    const a=albums.get(detailId);if(!a||!fs.length)return;
+    const vids=fs.filter(f=>isVid(f)&&f._d===undefined);
+    if(vids.length)await probeFileDurs(vids);
+    const arr=[...(a.items||[])],blocks=[],dups=[],pend=[];let added=0;
+    const push=(f,name)=>{arr.push({n:name,dn:'',on:isBadName(f.name)?f.name:'',lm:f.lastModified,sz:f.size,d:f._d||0,video:isVid(f),loop:false,sx:false,rep:1,segs:[{s:0,e:null,on:true,u:false,x:1}]});added++};
+    for(const f of fs){
+      const d=findDup(f,arr);
+      if(d){dups.push(f.name+'  ＝ アルバム内の「'+dispName(d.it)+'」'+(d.why||(d.pct<100?'（あいまい一致 '+d.pct+'%）':'（同じ名前）')));continue}
+      if(isBadName(f.name)){pend.push(f);continue}
+      push(f,f.name);
+    }
+    if(pend.length){
+      const names=await nameDialog(pend,arr);
+      if(names)pend.forEach((f,k)=>push(f,names[k]));
+      else blocks.push({t:'名前を付けなかったため、追加しなかったファイル（'+pend.length+'件）',l:pend.map(f=>f.name)});
+    }
+    if(added){commitDetail(a,arr);blocks.unshift({t:added+'件を追加しました',l:[]})}
+    if(dups.length)blocks.push({t:'重複のため追加しなかったファイル（'+dups.length+'件）',l:dups,n:'同じ名前、またはあいまい一致（'+(fz.on?fz.pct+'%以上':'OFF')+'）で同じとみなしたものは追加していません。'});
+    if(blocks.length)showMsg(blocks);
+    return;
+  }
   if(!A||pickMode==='pool'||!fs.length)return;
   const blocks=[];
   const before=new Set(items.map(x=>x.f).filter(Boolean));
@@ -822,7 +849,7 @@ inp.onchange=async()=>{
       if(before.has(f)){dups.push(f.name+'  ＝ すでにこのアルバムに追加済みのファイル');continue}
       if(items.some(x=>x.f===f))continue;
       const d=findDup(f);
-      if(d){dups.push(f.name+'  ＝ アルバム内の「'+d.it.n+'」'+(d.why||(d.pct<100?'（あいまい一致 '+d.pct+'%）':'（同じ名前）')));continue}
+      if(d){dups.push(f.name+'  ＝ アルバム内の「'+dispName(d.it)+'」'+(d.why||(d.pct<100?'（あいまい一致 '+d.pct+'%）':'（同じ名前）')));continue}
       if(isBadName(f.name)){pend.push(f);continue}
       newItem(f,f.name);
     }
@@ -1005,7 +1032,7 @@ function render(){
   if(!isV){p.hidden=true;return}
   $('#loopbtn').hidden=false;p.hidden=!loopOpen;
   const tg=$('#tg');tg.setAttribute('aria-pressed',it.loop);tg.textContent=it.loop?'ループ ON':'ループ OFF';
-  $('#dur').textContent=dur(it)?'全長 '+fmt(dur(it)):'';
+  $('#dur').textContent=(dur(it)?'全長 '+fmt(dur(it))+' ・ ':'')+'有効 '+it.segs.filter(g=>g.on!==false).length+'/'+it.segs.length+'区間';
   const ab=$('#addseg');ab.textContent='＋ 追加 ('+it.segs.length+'/'+MAX+')';ab.disabled=it.segs.length>=MAX;
   segsEl.innerHTML=it.segs.map((g,i)=>`<div class="seg${g.on===false?' off':''}" data-i="${i}"><b>${i+1}</b><input data-k="s" inputmode="numeric" enterkeyhint="done" value="${fmt(g.s)}"><button class="btn" data-a="ts">現在</button><input data-k="e" inputmode="numeric" enterkeyhint="done" value="${g.e==null?'':fmt(g.e)}"><button class="btn" data-a="te">現在</button><div class="acts"><button class="btn" data-a="play">▶ 再生</button><label class="sec">×<input class="xin" data-k="x" type="number" min="1" max="99" value="${g.x||1}" inputmode="numeric">回</label><button class="btn" data-a="tgl" aria-pressed="${g.on!==false}">${g.on===false?'無効':'有効'}</button><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=it.segs.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="del" ${it.segs.length<2?'disabled':''}>× 削除</button></div></div>`).join('');
   mark();
