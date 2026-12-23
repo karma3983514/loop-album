@@ -71,7 +71,7 @@ h1{font-size:22px;margin:0 0 10px}
 #setbody{overflow-y:auto;max-height:70vh}
 #loop{display:flex;flex-direction:column;max-height:80vh}
 #loop .top,#loop .hint{flex:none}
-#segs{max-height:none;flex:1;min-height:0}
+#segs{max-height:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .grip{height:20px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;flex:none}
 .grip::after{content:"";width:48px;height:5px;border-radius:3px;background:var(--mut)}
 .chip{border-radius:20px;background:rgba(28,28,30,.92);pointer-events:auto}
@@ -91,7 +91,7 @@ h1{font-size:22px;margin:0 0 10px}
 #viewer #uiBot{border-top:1px solid var(--line)}
 #viewer #uiTop.min{width:auto;height:auto;overflow:visible}
 #setbody{max-height:30vh}
-#loop{max-height:40vh}
+#loop{max-height:78dvh}
 #viewer #topChip,#viewer #botChip{position:static;display:block;margin:6px 12px}
 #viewer #uiBot #loop{background:var(--pnl)}
 #detail{flex:1;overflow-y:auto;padding:14px}
@@ -183,10 +183,6 @@ html.rot{padding:0}
      <button class="btn pri" id="add">＋ 追加</button>
      <button class="btn" id="link">ファイルを合わせる</button>
      <label class="sec"><input type="checkbox" class="fzon">あいまい一致</label><label class="sec">一致率<input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</label>
-     <button class="btn" id="sxbtn" aria-pressed="true">この項目：スライド対象</button>
-     <button class="btn" id="mvL">◀ 前へ</button>
-     <button class="btn" id="mvR">後ろへ ▶</button>
-     <button class="btn bad" id="rm">外す</button>
      <span id="st"></span>
     </div></div>
     <div class="grip" id="gripTop" title="ドラッグで高さを変更"></div>
@@ -207,7 +203,6 @@ html.rot{padding:0}
    <div id="loop" hidden>
     <div class="grip" id="gripBot" title="ドラッグで高さを変更"></div>
     <div class="top"><button class="btn" id="tg" aria-pressed="false">ループ OFF</button><button class="btn" id="addseg">＋ 追加 (1/99)</button><span id="dur"></span></div>
-    <div class="top" style="margin-top:6px"><button class="btn" id="lpExp">この動画の設定を書き出す</button><button class="btn" id="lpImp">読み込む</button></div>
     <div id="segs"></div>
     <div class="hint">時間は数字だけでOK：130 → 0:01:30、90 → 90秒、10530 → 1:05:30（PCは 1:30 の形式も可）</div>
    </div>
@@ -252,6 +247,7 @@ const hasOn=it=>it.segs.some(g=>g.on!==false);
 const fi=it=>{const i=it.segs.findIndex(g=>g.on!==false);return i<0?0:i};
 const stem=n=>String(n).replace(/\.[^.]+$/,'').toLowerCase();
 const isBadName=n=>/(version|uuid|mode|noloc)=/i.test(n);
+const dispName=x=>x.dn||x.n; /* 表示名。ファイル照合は n/on/sz/d のままで、dn は照合に使わない */
 const isVid=f=>f.type.startsWith('video')||/\.(mov|mp4|m4v)$/i.test(f.name);
 
 /* ================= 同期（アルバム構成の保存） ================= */
@@ -371,7 +367,7 @@ function renderDetail(){
   $('#dsum').textContent=its.length+'件（写真 '+(its.length-vids.length)+'・動画 '+vids.length+'） 合計 '+fmtSize(tsz)+(vids.length?' ・ 動画の合計時間 '+fmt(tdur)+(unk?'＋未取得'+unk+'件':''):'')+(its.some(x=>x.sx)?' ・ スライドショー対象外 '+its.filter(x=>x.sx).length+'件':'');
   $('#dlist').innerHTML=its.length?its.map((x,i)=>{
     const cs=customSegs(x).length;
-    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(x.n)}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${isBadName(x.n)?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button>${x.video?`<button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button>`:''}<button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn bad" data-a="rm">× 外す</button></div>`}).join(''):'<p class="note">項目がありません。</p>';
+    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button>${x.video?`<button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button>`:''}<button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn" data-a="rn">名前を変更</button>${x.video?`<button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button>`:''}<button class="btn bad" data-a="rm">× 外す</button></div>`}).join(''):'<p class="note">項目がありません。</p>';
 }
 function commitDetail(a,arr){
   a.items=arr;a.updated=Date.now();renderDetail();
@@ -384,7 +380,7 @@ $('#dlist').addEventListener('click',async e=>{
   if(act==='rm'){
     const x=(a.items||[])[i];if(!x)return;
     const cs=customSegs(x);
-    const ok=await confirmDlg('この項目をアルバムから外しますか？',['ファイル：'+x.n].concat(cs.map(g=>segText(g,x.segs.indexOf(g)))),
+    const ok=await confirmDlg('この項目をアルバムから外しますか？',['ファイル：'+dispName(x)+(x.dn&&x.dn!==x.n?'（ファイル名：'+x.n+'）':'')].concat(cs.map(g=>segText(g,x.segs.indexOf(g)))),
       (cs.length?'この項目には、ユーザーが変更したループ設定が'+cs.length+'区間あります。外すとループ設定も失われ、':'外すと')+'元に戻せません。\n写真・動画のファイル自体は削除されません。','外す');
     if(!ok)return;
     a=albums.get(detailId);if(!a)return;
@@ -400,15 +396,36 @@ $('#dlist').addEventListener('click',async e=>{
     const arr=[...(a.items||[])];if(!arr[i])return;
     arr[i]={...arr[i],sx:!arr[i].sx};commitDetail(a,arr);return;
   }
+  if(act==='rn'){renameItem(a,i);return}
+  if(act==='lexp'){const x=(a.items||[])[i];if(x)doExport(a.name,[x],safeName(dispName(x))+'_loops.json');return}
+  if(act==='limp'){impMode='detail';impIdx=i;$('#impfile').click();return}
   const j=act==='up'?i-1:i+1;
   const arr=[...(a.items||[])];if(j<0||j>=arr.length)return;
   [arr[i],arr[j]]=[arr[j],arr[i]];dsel.clear();
   commitDetail(a,arr);
 });
+function renameItem(a,i){
+  const x=(a.items||[])[i];if(!x)return;
+  $('#nmt').textContent='名前を変更';
+  $('#nmd').textContent='アルバムでの表示名を変えます。ファイルとの対応は元のファイル名で覚えているので、名前を変えてもファイルが合わなくなることはありません。空にすると元のファイル名に戻ります。';
+  $('#nmbody').innerHTML='<div class="nmrow"><small>元のファイル名：'+esc(x.n)+'</small><input id="rnIn" maxlength="120" value="'+esc(dispName(x))+'"></div>';
+  $('#nmerr').textContent='';
+  $('#nm').hidden=false;
+  const inp=$('#rnIn');inp.focus();inp.select();
+  const end=v=>{$('#nm').hidden=true;$('#nmok').onclick=$('#nmno').onclick=null;inp.onkeydown=null;
+    if(!v)return;
+    const a2=albums.get(detailId);if(!a2||!(a2.items||[])[i])return;
+    const val=inp.value.trim(),arr=[...(a2.items||[])];
+    arr[i]={...arr[i],dn:(val&&val!==arr[i].n)?val:''};
+    commitDetail(a2,arr)};
+  $('#nmok').onclick=()=>end(true);
+  $('#nmno').onclick=()=>end(false);
+  inp.onkeydown=e=>{if(e.key==='Enter')end(true)};
+}
 /* ---- ループ設定の書き出し／読み込み ---- */
 const LKEY='loop-album-loops';
 const safeName=n=>String(n).replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|&=]/g,'_').slice(0,60)||'album';
-const packLoop=it=>({n:it.n,on:it.on||'',sz:it.sz||0,d:it.d||0,loop:!!it.loop,rep:it.rep||1,segs:(it.segs||[]).map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,it),x:g.x||1}))});
+const packLoop=it=>({n:it.n,dn:it.dn||'',on:it.on||'',sz:it.sz||0,d:it.d||0,loop:!!it.loop,rep:it.rep||1,segs:(it.segs||[]).map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,it),x:g.x||1}))});
 async function doExport(name,its,fname){
   const text=JSON.stringify({app:LKEY,v:1,album:name,items:its.map(packLoop)},null,1);
   try{
@@ -427,7 +444,7 @@ function parseLoops(text){
   if(!o||o.app!==LKEY||!Array.isArray(o.items))return null;
   return o.items.filter(x=>x&&Array.isArray(x.segs)).map(x=>{
     const segs=x.segs.slice(0,MAX).map(g=>({s:Math.max(0,+g.s||0),e:g.e==null?null:Math.max(0,+g.e||0),on:g.on!==false,u:!!g.u,x:Math.max(1,Math.min(99,Math.round(+g.x)||1))})).filter(g=>g.e==null||g.e>g.s);
-    return{n:String(x.n||''),on:String(x.on||''),sz:+x.sz||0,d:+x.d||0,loop:!!x.loop,rep:Math.max(1,Math.min(99,Math.round(+x.rep)||1)),segs:segs.length?segs:[{s:0,e:null,on:true,u:false}]};
+    return{n:String(x.n||''),dn:String(x.dn||''),on:String(x.on||''),sz:+x.sz||0,d:+x.d||0,loop:!!x.loop,rep:Math.max(1,Math.min(99,Math.round(+x.rep)||1)),segs:segs.length?segs:[{s:0,e:null,on:true,u:false}]};
   });
 }
 const sameItem=(e,x)=>{
@@ -436,20 +453,23 @@ const sameItem=(e,x)=>{
   if(e.sz&&x.sz&&e.sz===x.sz&&(!e.d||!x.d||Math.abs(e.d-x.d)<1))return true;
   return !!(fz.on&&e.n&&x.n&&sim(e.n,x.n)>=fz.pct/100);
 };
-async function importItem(ents){
-  const it=items[cur];
-  if(!it||!it.video){showMsg([{t:'動画を表示してから読み込んでください',l:[]}]);return}
+async function importDetailItem(ents){
+  const a=albums.get(detailId);if(!a)return;
+  const it=(a.items||[])[impIdx];
+  if(!it||!it.video){showMsg([{t:'動画の項目から読み込んでください',l:[]}]);return}
   const e=ents.find(x=>sameItem(x,it))||ents[0],same=sameItem(e,it),cs=customSegs(it);
   if(cs.length||!same){
-    const lines=['読み込み元：'+(e.n||'（名前なし）')+'（'+e.segs.length+'区間）','今の動画：'+it.n];
+    const lines=['読み込み元：'+(e.dn||e.n||'（名前なし）')+'（'+e.segs.length+'区間）','今の動画：'+dispName(it)];
     if(cs.length)lines.push('今のループ設定のうち、変更済みの'+cs.length+'区間が上書きされます。');
     if(!same)lines.push('ファイル名が一致しません。別の動画の設定の可能性があります。');
     const ok=await confirmDlg('この動画のループ設定を置き換えますか？',lines,'置き換えると元に戻せません。','置き換える');
-    if(!ok||items[cur]!==it)return;
+    if(!ok)return;
   }
-  it.segs=e.segs.map(g=>({...g}));it.loop=e.loop;it.rep=e.rep||1;it.si=0;it.sc=0;it.set=0;$('#repi').value=it.rep;
-  render();save();
-  showMsg([{t:'ループ設定を読み込みました',l:[e.segs.length+'区間・ループ'+(e.loop?'ON':'OFF')]}]);
+  const a2=albums.get(detailId);if(!a2||!(a2.items||[])[impIdx])return;
+  const arr=[...(a2.items||[])];
+  arr[impIdx]={...arr[impIdx],loop:e.loop,rep:e.rep||1,...(e.dn?{dn:e.dn}:{}),segs:e.segs.map(g=>({...g}))};
+  commitDetail(a2,arr);
+  showMsg([{t:'ループ設定を読み込みました',l:[dispName(arr[impIdx])+'：'+e.segs.length+'区間・ループ'+(e.loop?'ON':'OFF')]}]);
 }
 async function importAlbum(ents){
   const a=albums.get(detailId);if(!a)return;
@@ -460,23 +480,23 @@ async function importAlbum(ents){
     if(k>=0){used.add(k);pairs.push([i,ents[k],k])}
   });
   const un=ents.filter((e,j)=>!used.has(j));
-  if(!pairs.length){showMsg([{t:'一致する動画がありませんでした',l:un.map(e=>e.n),n:'ファイル名（元の名前を含む）やサイズが一致する動画にだけ読み込めます。'}]);return}
+  if(!pairs.length){showMsg([{t:'一致する動画がありませんでした',l:un.map(e=>e.dn||e.n),n:'ファイル名（元の名前を含む）やサイズが一致する動画にだけ読み込めます。'}]);return}
   const ow=pairs.filter(([i])=>customSegs(its[i]).length);
   if(ow.length){
-    const lines=[pairs.length+'件の動画に読み込みます。'].concat(ow.slice(0,5).map(([i])=>'・'+its[i].n+'（変更済み'+customSegs(its[i]).length+'区間が上書き）')).concat(ow.length>5?['ほか'+(ow.length-5)+'件']:[]);
+    const lines=[pairs.length+'件の動画に読み込みます。'].concat(ow.slice(0,5).map(([i])=>'・'+dispName(its[i])+'（変更済み'+customSegs(its[i]).length+'区間が上書き）')).concat(ow.length>5?['ほか'+(ow.length-5)+'件']:[]);
     const ok=await confirmDlg('ループ設定を上書きしますか？',lines.concat(['並び順もJSONファイルの順に変更されます。']),'上書きすると元に戻せません。','上書きする');
     if(!ok)return;
   }
   const a2=albums.get(detailId);if(!a2)return;
   const arr=[...(a2.items||[])];
-  pairs.forEach(([i,e])=>{if(arr[i])arr[i]={...arr[i],loop:e.loop,rep:e.rep||1,segs:e.segs.map(g=>({...g}))}});
+  pairs.forEach(([i,e])=>{if(arr[i])arr[i]={...arr[i],loop:e.loop,rep:e.rep||1,...(e.dn?{dn:e.dn}:{}),segs:e.segs.map(g=>({...g}))}});
   // JSONファイルの並び順に合わせて、一致した動画を並び替える（一致しなかった項目の位置はそのまま）
   const slots=pairs.map(([i])=>i).sort((x,y)=>x-y);
   const ordered=[...pairs].sort((p,q)=>p[2]-q[2]).map(([i])=>arr[i]);
   const reordered=slots.some((s,k)=>ordered[k]!==arr[s]);
   slots.forEach((s,k)=>{arr[s]=ordered[k]});
   commitDetail(a2,arr);
-  showMsg([{t:pairs.length+'件の動画にループ設定を読み込みました',l:reordered?['並び順をJSONファイルの順に変更しました']:[]}].concat(un.length?[{t:'一致せず読み込まなかった設定（'+un.length+'件）',l:un.map(e=>e.n)}]:[]));
+  showMsg([{t:pairs.length+'件の動画にループ設定を読み込みました',l:reordered?['並び順をJSONファイルの順に変更しました']:[]}].concat(un.length?[{t:'一致せず読み込まなかった設定（'+un.length+'件）',l:un.map(e=>e.dn||e.n)}]:[]));
 }
 async function bulkLoop(v){
   const a=albums.get(detailId);if(!a)return;
@@ -489,9 +509,7 @@ async function bulkLoop(v){
   const a2=albums.get(detailId);if(!a2)return;
   commitDetail(a2,(a2.items||[]).map(x=>x.video?{...x,loop:v}:x));
 }
-let impMode='item';
-$('#lpExp').onclick=()=>{const it=items[cur];if(it&&A)doExport(A.name,[it],safeName(it.n)+'_loops.json')};
-$('#lpImp').onclick=()=>{impMode='item';$('#impfile').click()};
+let impMode='album',impIdx=-1;
 $('#dexp').onclick=()=>{const a=albums.get(detailId);if(a)doExport(a.name,(a.items||[]).filter(x=>x.video),safeName(a.name)+'_loops.json')};
 $('#dimp').onclick=()=>{impMode='album';$('#impfile').click()};
 $('#dlpOn').onclick=()=>bulkLoop(true);
@@ -501,10 +519,10 @@ $('#impfile').onchange=async()=>{
   let text='';try{text=await f.text()}catch(e){}
   const ents=parseLoops(text);
   if(!ents||!ents.length){showMsg([{t:'読み込めませんでした',l:[],n:'このアプリで書き出したループ設定のファイル（.json）を選んでください。'}]);return}
-  if(impMode==='item')await importItem(ents);else await importAlbum(ents);
+  if(impMode==='detail')await importDetailItem(ents);else await importAlbum(ents);
 };
 /* ---- 項目の移動／コピー、アルバムのコピー ---- */
-const cloneItem=x=>({n:x.n,on:x.on||'',sz:x.sz||0,lm:x.lm||0,d:x.d||0,video:!!x.video,loop:!!x.loop,sx:!!x.sx,rep:x.rep||1,
+const cloneItem=x=>({n:x.n,dn:x.dn||'',on:x.on||'',sz:x.sz||0,lm:x.lm||0,d:x.d||0,video:!!x.video,loop:!!x.loop,sx:!!x.sx,rep:x.rep||1,
   segs:(x.segs&&x.segs.length?x.segs:[{s:0,e:null}]).map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,x),x:g.x||1}))});
 const isDupIn=(list,x)=>list.some(y=>y.video===x.video&&(stem(y.n)===stem(x.n)||(x.on&&y.on===x.on)));
 async function saveAlbum(a){if(!col)return;const {id,...d}=a;try{await col.doc(id).set(d)}catch(e){}}
@@ -585,7 +603,7 @@ async function probeAll(){
 }
 
 const setStat=t=>{$('#st').textContent=t};
-const snapshot=()=>({name:A.name,updated:Date.now(),sec:+$('#sec').value||3,items:items.map(i=>({n:i.n,lm:i.lm||0,on:i.on||'',sx:!!i.sx,rep:i.rep||1,sz:i.sz,d:i.d||0,video:i.video,loop:i.loop,segs:i.segs}))});
+const snapshot=()=>({name:A.name,updated:Date.now(),sec:+$('#sec').value||3,items:items.map(i=>({n:i.n,dn:i.dn||'',lm:i.lm||0,on:i.on||'',sx:!!i.sx,rep:i.rep||1,sz:i.sz,d:i.d||0,video:i.video,loop:i.loop,segs:i.segs}))});
 function save(){if(!A)return;dirty=true;setStat('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,700)}
 async function flush(){
   clearTimeout(saveT);if(!A||!dirty)return;dirty=false;
@@ -606,7 +624,7 @@ function openAlbum(id){
   const a=albums.get(id);if(!a)return;
   A={id,name:a.name};items.length=0;pager.innerHTML='';cur=0;dirty=false;setStat('');
   $('#sec').value=a.sec||3;$('#ttl').textContent=a.name;
-  (a.items||[]).forEach(x=>addItem({n:x.n,lm:+x.lm||0,rep:Math.max(1,Math.min(99,Math.round(+x.rep)||1)),sx:!!x.sx,on:x.on||(isBadName(x.n)?x.n:''),sz:x.sz,d:+x.d||0,video:!!x.video,loop:!!x.loop,segs:(x.segs&&x.segs.length)?x.segs.map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,{d:+x.d||0}),x:Math.max(1,Math.min(99,Math.round(+g.x)||1))})):[{s:0,e:null}]}));
+  (a.items||[]).forEach(x=>addItem({n:x.n,dn:x.dn||'',lm:+x.lm||0,rep:Math.max(1,Math.min(99,Math.round(+x.rep)||1)),sx:!!x.sx,on:x.on||(isBadName(x.n)?x.n:''),sz:x.sz,d:+x.d||0,video:!!x.video,loop:!!x.loop,segs:(x.segs&&x.segs.length)?x.segs.map(g=>({s:+g.s||0,e:g.e==null?null:+g.e,on:g.on!==false,u:isCust(g,{d:+x.d||0}),x:Math.max(1,Math.min(99,Math.round(+g.x)||1))})):[{s:0,e:null}]}));
   autoLink();probeAll();
   $('#home').hidden=true;$('#viewer').hidden=false;
   $('#empty').hidden=items.length>0;
@@ -662,7 +680,7 @@ function grip(el,get,set,dir){
   });
 }
 grip($('#gripTop'),()=>$('#setbody').getBoundingClientRect().height,h=>{ui.topH=Math.round(Math.min(innerHeight*.3,Math.max(60,h)));$('#setbody').style.height=ui.topH+'px'},1);
-grip($('#gripBot'),()=>$('#loop').getBoundingClientRect().height,h=>{ui.loopH=Math.round(Math.min(innerHeight*.4,Math.max(120,h)));$('#loop').style.height=ui.loopH+'px'},-1);
+grip($('#gripBot'),()=>$('#loop').getBoundingClientRect().height,h=>{ui.loopH=Math.round(Math.min(innerHeight*.78,Math.max(120,h)));$('#loop').style.height=ui.loopH+'px'},-1);
 pager.addEventListener('click',e=>{
   if(e.target.closest('.pick')){pick('link');return}
   if(!items.length)return;
@@ -827,30 +845,6 @@ inp.onchange=async()=>{
   }else if(pickMode==='link'&&!blocks.length)blocks.push({t:'未選択の項目に一致するファイルは見つかりませんでした',l:[]});
   if(blocks.length)showMsg(blocks);
 };
-function moveItem(d){
-  const j=cur+d;if(!items.length||j<0||j>=items.length)return;
-  [items[cur],items[j]]=[items[j],items[cur]];
-  items.forEach(it=>pager.appendChild(it.el));
-  cur=j;
-  pager.scrollTo({left:j*pager.clientWidth,behavior:'instant'});
-  update(true);save();
-}
-$('#sxbtn').onclick=()=>{const it=items[cur];if(!it)return;it.sx=!it.sx;update();save();if(ssOn){if(it.sx)goNext();else arrive()}};
-$('#mvL').onclick=()=>moveItem(-1);
-$('#mvR').onclick=()=>moveItem(1);
-$('#rm').onclick=async()=>{
-  const it=items[cur];if(!it)return;
-  const cs=customSegs(it);
-  if(cs.length){
-    const ok=await confirmDlg('この項目をアルバムから外しますか？',['ファイル：'+it.n].concat(cs.map((g,k)=>segText(g,it.segs.indexOf(g)))),'この項目には、ユーザーが変更したループ設定が'+cs.length+'区間あります。外すとループ設定も失われ、元に戻せません。\n写真・動画のファイル自体は削除されません。','外す');
-    if(!ok||items[cur]!==it)return;
-  }
-  unmount(it);it.el.remove();items.splice(cur,1);
-  cur=Math.max(0,Math.min(cur,items.length-1));
-  $('#empty').hidden=items.length>0;
-  pager.scrollTo({left:cur*pager.clientWidth,behavior:'instant'});
-  update(true);save();
-};
 $('#sec').onchange=()=>{save();const it=items[cur];if(ssOn&&it&&!it.video)arrive()};
 
 /* ---- 動画は1つの共有プレーヤーで再生する ----
@@ -937,7 +931,7 @@ function primeAudio(){
 function mount(it){
   if(it.m)return;
   if(!it.f){
-    if(!it.el.firstChild)it.el.innerHTML=`<div class="err">📁 ${esc(it.n)}${it.on&&it.on!==it.n?'<br><small>元の名前: '+esc(it.on)+'</small>':''}<br>このデバイスではファイルが未選択です<br><button class="btn pri pick">ファイルを選ぶ</button></div>`;
+    if(!it.el.firstChild)it.el.innerHTML=`<div class="err">📁 ${esc(dispName(it))}${it.dn&&it.dn!==it.n?'<br><small>ファイル名: '+esc(it.n)+'</small>':''}${it.on&&it.on!==it.n?'<br><small>元の名前: '+esc(it.on)+'</small>':''}<br>このデバイスではファイルが未選択です<br><button class="btn pri pick">ファイルを選ぶ</button></div>`;
     return;
   }
   if(it.video){if(items[cur]===it)attachVideo(it);return}
@@ -959,10 +953,9 @@ function update(force){
   if(!items[idx].video&&svItem)detachVideo(svItem);
   items.forEach((it,i)=>Math.abs(i-idx)<=1?mount(it):unmount(it));
   $('#cnt').textContent=(idx+1)+' / '+items.length;
-  const ci=items[idx];$('#fname').textContent=ci.n+(!ci.f?'（ファイル未選択）':(stem(ci.f.name)!==stem(ci.n)?'  ⇐ '+ci.f.name:''))+(isBadName(ci.n)?'  ⚠ ファイル名を取得できていません':'');
-  const sb=$('#sxbtn');sb.setAttribute('aria-pressed',!ci.sx);sb.textContent=ci.sx?'この項目：スライド対象外':'この項目：スライド対象';
+  const ci=items[idx];$('#fname').textContent=dispName(ci)+(ci.dn&&ci.dn!==ci.n?'（ファイル名：'+ci.n+'）':'')+(!ci.f?'（ファイル未選択）':(stem(ci.f.name)!==stem(ci.n)?'  ⇐ '+ci.f.name:''))+(isBadName(ci.n)&&!ci.dn?'  ⚠ ファイル名を取得できていません':'');
   $('#repi').value=ci.rep||1;
-  $('#hTtl').textContent=ci.n;$('#hCnt').textContent=(idx+1)+' / '+items.length;
+  $('#hTtl').textContent=dispName(ci);$('#hCnt').textContent=(idx+1)+' / '+items.length;
   render();
   if(changed||force)arrive();
 }
@@ -999,7 +992,7 @@ function goNext(){
   if(far)update();
 }
 $('#ss').onclick=()=>{
-  if(!ssOn&&items.length&&items.every(x=>x.sx)){showMsg([{t:'スライドショーの対象がありません',l:[],n:'すべての項目が対象外です。「中身」または「この項目：スライド対象外」ボタンで、対象に切り替えてください。'}]);return}
+  if(!ssOn&&items.length&&items.every(x=>x.sx)){showMsg([{t:'スライドショーの対象がありません',l:[],n:'すべての項目が対象外です。「中身」で対象に切り替えてください。'}]);return}
   ssOn=!ssOn;setSS();
   if(ssOn){primeAudio();const it=items[cur];if(it&&it.sx)goNext();else arrive()}else clearTimeout(ssT);
 };
