@@ -157,13 +157,45 @@ html.rot{padding:0}
 #viewer:not(.land) #loop{flex:0 1 auto;min-height:0}
 #dbar{position:sticky;top:-14px;z-index:2;background:var(--bg);padding:8px 0 2px}
 .seg input{font-size:16px}
+/* UI整形：ボタンを等幅グリッドに揃え、端末幅で列数が変わらないようにする */
+.bgrid{flex:1 1 100%;display:grid;gap:8px;margin-top:4px}
+.brow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bgrid .btn,.brow2 .btn,.brow3 .btn{width:100%;padding:8px 4px}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#000;border:1px solid var(--line);border-radius:10px;padding:4px 10px;color:var(--mut);font-size:13px;min-height:40px;white-space:nowrap}
+.fld input[type=number]{width:3.2em;background:transparent;border:0;color:var(--fg);text-align:center;padding:4px 0}
+.fld input[type=checkbox]{width:20px;height:20px;margin:0}
+.fld .unit{display:flex;align-items:center;gap:2px}
+.tb{display:grid;gap:8px;padding:6px 12px}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trow .btn{width:100%;padding:8px 4px}
+#st{display:block;text-align:right;min-height:1.2em}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.acts .btn{width:100%;padding:7px 2px}
+.acts .fld{justify-content:center;padding:2px 4px}
+#loop .top{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+#loop .top .btn{width:100%;padding:8px 4px}
+#dur{margin-left:0}
+.bb{display:grid;grid-template-columns:1fr 56px;gap:8px;padding:8px 12px}
+.bb .btn{width:100%}
+#vctl{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center}
+#vctl .btn{width:100%;padding:8px 4px}
+#vseek{grid-column:1/-1;order:0;width:100%}
+#vtm{margin-left:0}
+.vh .btn{padding:8px 10px}
+#topMin,#botMin{min-width:48px}
+.dgrid{display:grid;gap:8px;margin-bottom:10px}
+.dselrow{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+.dselrow .btn{width:100%;padding:8px 4px}
+#pool{flex:1}
+.new .trow{flex:1}
 </style></head><body>
 
 <div id="home">
  <div class="hh"><h1>アルバム</h1><span id="sync">接続中…</span><button class="btn rotbtn" style="margin-left:8px">🔄 縦</button></div>
  <div class="new"><input id="nn" placeholder="新しいアルバム名" maxlength="40"><button class="btn pri" id="mk">作成</button></div>
  <div class="new"><button class="btn" id="pool">ファイルをまとめて読み込む</button><span id="pc" class="hint"></span></div>
- <div class="new" style="align-items:center"><label class="sec"><input type="checkbox" class="fzon">あいまい一致</label><label class="sec">一致率<input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</label></div>
+ <div class="new"><div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</span></label></div></div>
  <div id="list"></div>
  <p class="note">アルバムの構成（ファイル名・並び順・ループ設定）は、この端末のブラウザに保存されます。写真・動画の中身は端末内にあるままで、アップロードしません。別の端末とは同期しません。端末を変えるときは、ループ設定の書き出し／読み込みを使ってください。「ファイルをまとめて読み込む」で選んだファイルは、ページを開いている間は保持され、アルバムを開くとファイル名で自動的に紐づきます。</p>
 </div>
@@ -172,8 +204,12 @@ html.rot{padding:0}
  <div class="hh"><button class="btn" id="dback">‹ 一覧</button></div>
  <h1 id="dttl" style="margin-top:10px"></h1>
  <p class="note" id="dsum" style="margin:0 0 12px"></p>
- <div id="dbar"><div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn pri" id="dadd">＋ 写真・動画を追加</button><button class="btn" id="dexp">ループ設定を書き出す</button><button class="btn" id="dimp">ループ設定を読み込む</button><button class="btn" id="dlpOn">全動画のループをON</button><button class="btn" id="dlpOff">全動画のループをOFF</button></div>
- <div class="hh" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label class="sec" style="font-size:14px"><input type="checkbox" id="dall" style="width:20px;height:20px">全選択</label><button class="btn" id="dcp">選択をコピー</button><button class="btn" id="dmv">選択を移動</button></div></div>
+ <div id="dbar"><div class="dgrid">
+  <button class="btn pri" id="dadd">＋ 写真・動画を追加</button>
+  <div class="brow2"><button class="btn" id="dexp">ループ設定を書き出す</button><button class="btn" id="dimp">ループ設定を読み込む</button></div>
+  <div class="brow2"><button class="btn" id="dlpOn">全動画のループをON</button><button class="btn" id="dlpOff">全動画のループをOFF</button></div>
+  <div class="dselrow"><label class="fld" style="font-size:14px"><input type="checkbox" id="dall">全選択</label><button class="btn" id="dcp">選択をコピー</button><button class="btn" id="dmv">選択を移動</button></div>
+ </div></div>
  <div id="dlist"></div>
 </div>
 
@@ -183,11 +219,9 @@ html.rot{padding:0}
    <div class="vh"><button class="btn" id="back">‹ 一覧</button><span id="ttl"></span><span id="cnt">0 / 0</span><button class="btn rotbtn">🔄 縦</button><button class="btn" id="setbtn" aria-pressed="false">設定</button><button class="btn" id="topMin" title="最小化">－</button></div>
    <div id="setpanel" hidden>
     <div id="setbody"><div class="tb">
-     <button class="btn" id="ss" aria-pressed="false">スライド OFF</button>
-     <label class="sec">写真<input id="sec" type="number" min="1" max="600" value="3" inputmode="numeric">秒</label>
-     <label class="sec" title="写真は表示時間をN倍、動画は全体をNセット再生">この項目 ×<input id="repi" type="number" min="1" max="99" value="1" inputmode="numeric">回</label>
-     <button class="btn" id="link">ファイルを合わせる</button>
-     <label class="sec"><input type="checkbox" class="fzon">あいまい一致</label><label class="sec">一致率<input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</label>
+     <div class="trow"><button class="btn" id="ss" aria-pressed="false">スライド OFF</button><button class="btn" id="link">ファイルを合わせる</button></div>
+     <div class="trow"><label class="fld"><span>写真の表示</span><span class="unit"><input id="sec" type="number" min="1" max="600" value="3" inputmode="numeric">秒</span></label><label class="fld" title="写真は表示時間をN倍、動画は全体をNセット再生"><span>この項目</span><span class="unit">×<input id="repi" type="number" min="1" max="99" value="1" inputmode="numeric">回</span></label></div>
+     <div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</span></label></div>
      <span id="st"></span>
     </div></div>
    </div>
@@ -304,7 +338,7 @@ function renderHome(){
   const L=$('#list');
   if(!loaded){L.innerHTML='<p class="note">読み込み中…</p>';return}
   const arr=[...albums.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));
-  L.innerHTML=arr.length?arr.map(a=>`<div class="card" data-id="${esc(a.id)}"><div class="t"><b>${esc(a.name)}</b><small>${(a.items||[]).length}件 ・ ${a.updated?new Date(a.updated).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="info">中身</button><button class="btn" data-a="copy">コピー</button><button class="btn bad" data-a="del">${confirmId===a.id?'本当に削除':'削除'}</button></div>`).join(''):'<p class="note">アルバムがまだありません。上で名前を付けて作成してください。</p>';
+  L.innerHTML=arr.length?arr.map(a=>`<div class="card" data-id="${esc(a.id)}"><div class="t"><b>${esc(a.name)}</b><small>${(a.items||[]).length}件 ・ ${a.updated?new Date(a.updated).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</small></div><div class="bgrid"><div class="brow2"><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="info">中身</button></div><div class="brow2"><button class="btn" data-a="copy">コピー</button><button class="btn bad" data-a="del">${confirmId===a.id?'本当に削除':'削除'}</button></div></div></div>`).join(''):'<p class="note">アルバムがまだありません。上で名前を付けて作成してください。</p>';
 }
 let mkBusy=false;
 function createAlbum(){
@@ -371,7 +405,7 @@ function renderDetail(){
   $('#dsum').textContent=its.length+'件（写真 '+(its.length-vids.length)+'・動画 '+vids.length+'） 合計 '+fmtSize(tsz)+(vids.length?' ・ 動画の合計時間 '+fmt(tdur)+(unk?'＋未取得'+unk+'件':''):'')+(its.some(x=>x.sx)?' ・ スライドショー対象外 '+its.filter(x=>x.sx).length+'件':'');
   $('#dlist').innerHTML=its.length?its.map((x,i)=>{
     const cs=customSegs(x).length;
-    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button>${x.video?`<button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button>`:''}<button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="rn">名前を変更</button>${x.video?`<button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button>`:''}<button class="btn bad" data-a="rm">× 外す</button></div>`}).join(''):'<p class="note">項目がありません。</p>';
+    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><div class="bgrid"><div class="brow2"><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="rn">名前を変更</button></div>${x.video?`<div class="brow3"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button></div>`:`<div class="brow2"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button></div>`}<div class="brow2"><button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn bad" data-a="rm">× 外す</button></div>${x.video?`<div class="brow2"><button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button></div>`:''}</div></div>`}).join(''):'<p class="note">項目がありません。</p>';
 }
 function commitDetail(a,arr){
   a.items=arr;a.updated=Date.now();renderDetail();
@@ -1034,7 +1068,7 @@ function render(){
   const tg=$('#tg');tg.setAttribute('aria-pressed',it.loop);tg.textContent=it.loop?'ループ ON':'ループ OFF';
   $('#dur').textContent=(dur(it)?'全長 '+fmt(dur(it))+' ・ ':'')+'有効 '+it.segs.filter(g=>g.on!==false).length+'/'+it.segs.length+'区間';
   const ab=$('#addseg');ab.textContent='＋ 追加 ('+it.segs.length+'/'+MAX+')';ab.disabled=it.segs.length>=MAX;
-  segsEl.innerHTML=it.segs.map((g,i)=>`<div class="seg${g.on===false?' off':''}" data-i="${i}"><b>${i+1}</b><input data-k="s" inputmode="numeric" enterkeyhint="done" value="${fmt(g.s)}"><button class="btn" data-a="ts">現在</button><input data-k="e" inputmode="numeric" enterkeyhint="done" value="${g.e==null?'':fmt(g.e)}"><button class="btn" data-a="te">現在</button><div class="acts"><button class="btn" data-a="play">▶ 再生</button><label class="sec">×<input class="xin" data-k="x" type="number" min="1" max="99" value="${g.x||1}" inputmode="numeric">回</label><button class="btn" data-a="tgl" aria-pressed="${g.on!==false}">${g.on===false?'無効':'有効'}</button><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=it.segs.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="del" ${it.segs.length<2?'disabled':''}>× 削除</button></div></div>`).join('');
+  segsEl.innerHTML=it.segs.map((g,i)=>`<div class="seg${g.on===false?' off':''}" data-i="${i}"><b>${i+1}</b><input data-k="s" inputmode="numeric" enterkeyhint="done" value="${fmt(g.s)}"><button class="btn" data-a="ts">現在</button><input data-k="e" inputmode="numeric" enterkeyhint="done" value="${g.e==null?'':fmt(g.e)}"><button class="btn" data-a="te">現在</button><div class="acts"><button class="btn" data-a="play">▶ 再生</button><label class="fld"><span class="unit">×<input class="xin" data-k="x" type="number" min="1" max="99" value="${g.x||1}" inputmode="numeric">回</span></label><button class="btn" data-a="tgl" aria-pressed="${g.on!==false}">${g.on===false?'無効':'有効'}</button><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=it.segs.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="del" ${it.segs.length<2?'disabled':''}>× 削除</button></div></div>`).join('');
   mark();
 }
 function flash(t){const d=$('#dur');d.textContent=t;d.style.color='var(--bad)';setTimeout(()=>{d.style.color='';render()},2500)}
