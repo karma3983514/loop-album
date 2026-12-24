@@ -159,33 +159,35 @@ html.rot{padding:0}
 .seg input{font-size:16px}
 /* UI整形：ボタンを等幅グリッドに揃え、端末幅で列数が変わらないようにする */
 .bgrid{flex:1 1 100%;display:grid;gap:8px;margin-top:4px}
-.brow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.brow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.bgrid .btn,.brow2 .btn,.brow3 .btn{width:100%;padding:8px 4px}
+.brow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.brow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bgrid .btn,.brow2 .btn,.brow3 .btn{width:100%;min-width:0;padding:8px 4px;overflow:hidden;text-overflow:ellipsis}
 .fld{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#000;border:1px solid var(--line);border-radius:10px;padding:4px 10px;color:var(--mut);font-size:13px;min-height:40px;white-space:nowrap}
 .fld input[type=number]{width:3.2em;background:transparent;border:0;color:var(--fg);text-align:center;padding:4px 0}
 .fld input[type=checkbox]{width:20px;height:20px;margin:0}
 .fld .unit{display:flex;align-items:center;gap:2px}
 .tb{display:grid;gap:8px;padding:6px 12px}
-.trow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.trow .btn{width:100%;padding:8px 4px}
+.trow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trow .btn{width:100%;min-width:0;padding:8px 4px;overflow:hidden;text-overflow:ellipsis}
+.trow .fld{min-width:0;overflow:hidden}
 #st{display:block;text-align:right;min-height:1.2em}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.acts .btn{width:100%;padding:7px 2px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.acts .btn{width:100%;min-width:0;padding:7px 2px;overflow:hidden;text-overflow:ellipsis}
+.acts .fld{min-width:0;overflow:hidden}
 .acts .fld{justify-content:center;padding:2px 4px}
-#loop .top{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+#loop .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 #loop .top .btn{width:100%;padding:8px 4px}
 #dur{margin-left:0}
 .bb{display:grid;grid-template-columns:1fr 56px;gap:8px;padding:8px 12px}
 .bb .btn{width:100%}
-#vctl{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center}
+#vctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:center}
 #vctl .btn{width:100%;padding:8px 4px}
 #vseek{grid-column:1/-1;order:0;width:100%}
 #vtm{margin-left:0}
 .vh .btn{padding:8px 10px}
 #topMin,#botMin{min-width:48px}
 .dgrid{display:grid;gap:8px;margin-bottom:10px}
-.dselrow{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:stretch}
+.dselrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
 .dselrow .btn{width:100%;padding:8px 4px}
 #pool{flex:1}
 .new .trow{flex:1}
@@ -405,7 +407,7 @@ function renderDetail(){
   $('#dsum').textContent=its.length+'件（写真 '+(its.length-vids.length)+'・動画 '+vids.length+'） 合計 '+fmtSize(tsz)+(vids.length?' ・ 動画の合計時間 '+fmt(tdur)+(unk?'＋未取得'+unk+'件':''):'')+(its.some(x=>x.sx)?' ・ スライドショー対象外 '+its.filter(x=>x.sx).length+'件':'');
   $('#dlist').innerHTML=its.length?its.map((x,i)=>{
     const cs=customSegs(x).length;
-    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><div class="bgrid"><div class="brow2"><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="rn">名前を変更</button></div>${x.video?`<div class="brow3"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button></div>`:`<div class="brow2"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button></div>`}<div class="brow2"><button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライドショー：対象外':'スライドショー：対象'}</button><button class="btn bad" data-a="rm">× 外す</button></div>${x.video?`<div class="brow2"><button class="btn" data-a="lexp">この動画の設定を書き出す</button><button class="btn" data-a="limp">読み込む</button></div>`:''}</div></div>`}).join(''):'<p class="note">項目がありません。</p>';
+    return `<div class="card" data-i="${i}"><div class="t"><b style="white-space:normal;word-break:break-all"><input type="checkbox" class="dsel" data-i="${i}" ${dsel.has(i)?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${i+1}. ${esc(dispName(x))}</b><small>${x.video?'動画':'写真'} ・ ${fmtSize(x.sz)}${x.video?' ・ 時間 '+(x.d?fmt(x.d):'未取得'):''}${x.video?' ・ ループ'+(x.loop?'ON':'OFF')+' '+(x.segs||[]).length+'区間'+(cs?'（設定済み '+cs+'）':''):''}${x.rep>1?' ・ ×'+x.rep+'回再生':''}${x.dn&&x.dn!==x.n?' ・ ファイル名 '+esc(x.n):''}${isBadName(x.n)&&!x.dn?' ・ ⚠名前未取得':''}${x.on&&x.on!==x.n?' ・ 元の名前 '+esc(x.on):''}</small></div><div class="bgrid"><div class="brow2"><button class="btn pri" data-a="open">開く</button><button class="btn" data-a="rn">名前を変更</button></div>${x.video?`<div class="brow3"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button><button class="btn" data-a="lp" aria-pressed="${!!x.loop}">ループ ${x.loop?'ON':'OFF'}</button></div>`:`<div class="brow2"><button class="btn" data-a="up" ${i<1?'disabled':''}>↑ 上へ</button><button class="btn" data-a="dn" ${i>=its.length-1?'disabled':''}>↓ 下へ</button></div>`}<div class="brow2"><button class="btn" data-a="ss" aria-pressed="${!x.sx}">${x.sx?'スライド：対象外':'スライド：対象'}</button><button class="btn bad" data-a="rm">× 外す</button></div>${x.video?`<div class="brow2"><button class="btn" data-a="lexp">設定を書き出す</button><button class="btn" data-a="limp">設定を読み込む</button></div>`:''}</div></div>`}).join(''):'<p class="note">項目がありません。</p>';
 }
 function commitDetail(a,arr){
   a.items=arr;a.updated=Date.now();renderDetail();
