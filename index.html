@@ -3,6 +3,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ループアルバム</title>
 <meta name="description" content="端末内の写真・動画を、アップロードせずにアルバム化してループ再生できるWebアプリ">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ループアルバム">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{color-scheme:dark;--bg:#000;--fg:#f2f2f7;--mut:#98989f;--pnl:#1c1c1e;--line:#3a3a3c;--acc:#0a84ff;--on:#30d158;--bad:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{height:100%;height:100dvh;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -1264,4 +1270,7 @@ segsEl.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout((
 addEventListener('error',e=>setStat('エラー: '+e.message));
 addEventListener('pagehide',()=>{flush()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-</script></body></html>
+</script><script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
