@@ -203,7 +203,7 @@ html.rot{padding:0}
  <div class="hh"><h1>アルバム</h1><span id="sync">接続中…</span><button class="btn rotbtn" style="margin-left:8px">🔄 縦</button></div>
  <div class="new"><input id="nn" placeholder="新しいアルバム名" maxlength="40"><button class="btn pri" id="mk">作成</button></div>
  <div class="new"><button class="btn" id="pool">ファイルをまとめて読み込む</button><span id="pc" class="hint"></span></div>
- <div class="new"><div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</span></label></div></div>
+ <div class="new"><div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="100" inputmode="numeric">%以上</span></label></div></div>
  <div id="list"></div>
  <p class="note">アルバムの構成（ファイル名・並び順・ループ設定）は、この端末のブラウザに保存されます。写真・動画の中身は端末内にあるままで、アップロードしません。別の端末とは同期しません。端末を変えるときは、ループ設定の書き出し／読み込みを使ってください。「ファイルをまとめて読み込む」で選んだファイルは、ページを開いている間は保持され、アルバムを開くとファイル名で自動的に紐づきます。</p>
 </div>
@@ -216,7 +216,8 @@ html.rot{padding:0}
   <button class="btn pri" id="dadd">＋ 写真・動画を追加</button>
   <div class="brow2"><button class="btn" id="dexp">ループ設定を書き出す</button><button class="btn" id="dimp">ループ設定を読み込む</button></div>
   <div class="brow2"><button class="btn" id="dlpOn">全動画のループをON</button><button class="btn" id="dlpOff">全動画のループをOFF</button></div>
-  <div class="dselrow"><label class="fld" style="font-size:14px"><input type="checkbox" id="dall">全選択</label><button class="btn" id="dcp">選択をコピー</button><button class="btn" id="dmv">選択を移動</button></div>
+  <div class="brow2"><label class="fld" style="font-size:14px"><input type="checkbox" id="dall">全選択</label><button class="btn" id="dcp">選択をコピー</button></div>
+  <div class="brow2"><button class="btn" id="dmv">選択を移動</button><button class="btn bad" id="ddel">選択を外す</button></div>
  </div></div>
  <div id="dlist"></div>
 </div>
@@ -229,7 +230,7 @@ html.rot{padding:0}
     <div id="setbody"><div class="tb">
      <div class="trow"><button class="btn" id="ss" aria-pressed="false">スライド OFF</button><button class="btn" id="link">ファイルを合わせる</button></div>
      <div class="trow"><label class="fld"><span>写真の表示</span><span class="unit"><input id="sec" type="number" min="1" max="600" value="3" inputmode="numeric">秒</span></label><label class="fld" title="写真は表示時間をN倍、動画は全体をNセット再生"><span>この項目</span><span class="unit">×<input id="repi" type="number" min="1" max="99" value="1" inputmode="numeric">回</span></label></div>
-     <div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="80" inputmode="numeric">%以上</span></label></div>
+     <div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="100" inputmode="numeric">%以上</span></label></div>
      <span id="st"></span>
     </div></div>
    </div>
@@ -623,6 +624,21 @@ async function transfer(move){
 }
 $('#dcp').onclick=()=>transfer(false);
 $('#dmv').onclick=()=>transfer(true);
+$('#ddel').onclick=async()=>{
+  const a=albums.get(detailId);if(!a)return;
+  const idx=[...dsel].sort((p,q)=>p-q).filter(i=>a.items&&a.items[i]);
+  if(!idx.length){showMsg([{t:'項目を選択してください',l:[],n:'外したい項目の左のチェックボックスをオンにしてください。全選択で全部まとめて外すこともできます。'}]);return}
+  const cs=idx.reduce((t,i)=>t+customSegs(a.items[i]).length,0);
+  const ok=await confirmDlg('選択した'+idx.length+'件をアルバムから外しますか？',
+    idx.slice(0,10).map(i=>dispName(a.items[i])).concat(idx.length>10?['ほか'+(idx.length-10)+'件']:[]),
+    (cs?'この中に、ユーザーが変更したループ設定が合計'+cs+'区間あります。外すとループ設定も失われ、':'外すと')+'元に戻せません。\n写真・動画のファイル自体は削除されません。','外す');
+  if(!ok)return;
+  const a2=albums.get(detailId);if(!a2)return;
+  const drop=new Set(idx);
+  commitDetail(a2,(a2.items||[]).filter((x,i)=>!drop.has(i)));
+  dsel.clear();renderDetail();
+  showMsg([{t:idx.length+'件を外しました',l:[]}]);
+};
 async function copyAlbum(id){
   const a=albums.get(id);if(!a)return;
   const names=new Set([...albums.values()].map(x=>x.name));
@@ -691,7 +707,7 @@ function fzSync(){document.querySelectorAll('.fzon').forEach(e=>e.checked=fz.on)
 function fzChange(e){
   const t=e.target;
   if(t.classList.contains('fzon'))fz.on=t.checked;
-  else if(t.classList.contains('fzp'))fz.pct=Math.min(100,Math.max(50,Math.round(+t.value)||80));
+  else if(t.classList.contains('fzp'))fz.pct=Math.min(100,Math.max(50,Math.round(+t.value)||100));
   else return;
   try{localStorage.setItem('fz',JSON.stringify(fz))}catch(e){}
   fzSync();
@@ -741,7 +757,7 @@ pager.addEventListener('click',e=>{
   if(it&&it.video&&it.m===SV){if(SV.paused)tryPlay(SV);else SV.pause()}
 });
 applyUI();
-const fz={on:true,pct:80};
+const fz={on:true,pct:100};
 try{Object.assign(fz,JSON.parse(localStorage.getItem('fz')||'{}'))}catch(e){}
 const lev=(a,b)=>{const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
 const sim=(a,b)=>{a=stem(a).normalize('NFKC');b=stem(b).normalize('NFKC');const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1};
