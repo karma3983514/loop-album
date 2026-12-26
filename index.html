@@ -204,8 +204,9 @@ html.rot{padding:0}
  <div class="new"><input id="nn" placeholder="新しいアルバム名" maxlength="40"><button class="btn pri" id="mk">作成</button></div>
  <div class="new"><button class="btn" id="pool">ファイルをまとめて読み込む</button><span id="pc" class="hint"></span></div>
  <div class="new"><div class="trow"><label class="fld"><span>あいまい一致</span><input type="checkbox" class="fzon"></label><label class="fld"><span>一致率</span><span class="unit"><input class="fzp" type="number" min="50" max="100" value="100" inputmode="numeric">%以上</span></label></div></div>
+ <div class="new" id="acctRow" hidden><span id="acctSt" class="hint" style="flex:1"></span><button class="btn" id="acctBtn">ログイン</button></div>
  <div id="list"></div>
- <p class="note">アルバムの構成（ファイル名・並び順・ループ設定）は、この端末のブラウザに保存されます。写真・動画の中身は端末内にあるままで、アップロードしません。別の端末とは同期しません。端末を変えるときは、ループ設定の書き出し／読み込みを使ってください。「ファイルをまとめて読み込む」で選んだファイルは、ページを開いている間は保持され、アルバムを開くとファイル名で自動的に紐づきます。</p>
+ <p class="note">アルバムの構成（ファイル名・並び順・ループ設定）は、この端末のブラウザに保存されます。アカウントを作成してログインすると、構成だけがアカウントにも保存され、別の端末や初期化後でもログインで戻ります。写真・動画の中身は端末内にあるままで、アップロードしません。「ファイルをまとめて読み込む」で選んだファイルは、ページを開いている間は保持され、アルバムを開くとファイル名で自動的に紐づきます。</p>
 </div>
 
 <div id="detail" hidden>
@@ -311,19 +312,22 @@ function localCol(){
   const emit=()=>{if(!cb)return;const o=read();cb({docs:Object.entries(o).map(([id,data])=>({id,data:()=>JSON.parse(JSON.stringify(data))}))})};
   addEventListener('storage',e=>{if(e.key===LSKEY)emit()});
   return{
-    onSnapshot(ok){cb=ok;setTimeout(emit,0)},
+    onSnapshot(ok){cb=ok;setTimeout(emit,0);return()=>{if(cb===ok)cb=null}},
     doc(id){return{
       async set(d){const o=read();o[id]=JSON.parse(JSON.stringify(d));write(o)},
       async delete(){const o=read();delete o[id];write(o)}
     }}
   };
 }
+let unsubSnap=null;
+function applySnap(s){
+  albums.clear();s.docs.forEach(x=>albums.set(x.id,{id:x.id,...x.data()}));
+  loaded=true;setSync(true);renderHome();if(!$('#detail').hidden)renderDetail();
+}
 function startLocal(){
+  if(unsubSnap){try{unsubSnap()}catch(e){}unsubSnap=null}
   localMode=true;col=localCol();
-  col.onSnapshot(s=>{
-    albums.clear();s.docs.forEach(x=>albums.set(x.id,{id:x.id,...x.data()}));
-    loaded=true;setSync(true);renderHome();if(!$('#detail').hidden)renderDetail();
-  });
+  unsubSnap=col.onSnapshot(applySnap);
 }
 (async()=>{
   try{
@@ -384,7 +388,9 @@ $('#list').addEventListener('click',async e=>{
     else{confirmId=id;renderHome();setTimeout(()=>{if(confirmId===id){confirmId=null;renderHome()}},4000)}
   }
 });
-async function delAlbum(id){albums.delete(id);renderHome();if(col){try{await col.doc(id).delete()}catch(e){}}}
+async function delAlbum(id){albums.delete(id);renderHome();
+  try{const t=JSON.parse(localStorage.getItem('loop-album-deleted')||'{}');t[id]=Date.now();localStorage.setItem('loop-album-deleted',JSON.stringify(t))}catch(e){}
+  if(col){try{await col.doc(id).delete()}catch(e){}}}
 
 /* ---- 変更済みループ設定の判定と確認ダイアログ ---- */
 const legacyCustom=(g,d)=>!(g.on!==false&&(+g.s||0)<0.5&&(g.e==null||!d||Math.abs(g.e-d)<1));
@@ -1287,6 +1293,119 @@ segsEl.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout((
 addEventListener('error',e=>setStat('エラー: '+e.message));
 addEventListener('pagehide',()=>{flush()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* ================= アカウント同期（設定のみ） =================
+   ゲスト：この端末に保存。ログイン：アルバム構成だけをFirestoreに保存し、
+   写真・動画はアップロードしない。 */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyB7ni_vflXaev3xrunpVYXbECiOSURfa74",
+  authDomain:"loop-album.firebaseapp.com",
+  projectId:"loop-album",
+  storageBucket:"loop-album.firebasestorage.app",
+  messagingSenderId:"62791679603",
+  appId:"1:62791679603:web:028a3faea5555386b33406"
+};
+let fbUser=null,fbAuth=null,fbDb=null,fbMod=null;
+function acctUI(){
+  const row=$('#acctRow');if(!row)return;
+  if(!FIREBASE_CONFIG){row.hidden=true;return}
+  row.hidden=false;
+  $('#acctSt').textContent=fbUser?('☁ '+fbUser.email+' で同期中'):'ゲスト利用中（この端末に保存）';
+  $('#acctBtn').textContent=fbUser?'ログアウト':'ログイン／アカウント作成';
+}
+function cloudCol(uid){
+  const {collection,doc,setDoc,deleteDoc,onSnapshot}=fbMod.fs;
+  const c=collection(fbDb,'users',uid,'albums');
+  return{
+    onSnapshot(ok,err){return onSnapshot(c,s=>{
+      /* ログアウト後・オフライン用に端末側にも控えを残す */
+      try{const o={};s.docs.forEach(x=>o[x.id]=x.data());localStorage.setItem(LSKEY,JSON.stringify(o))}catch(e){}
+      ok(s);
+    },err)},
+    doc(id){return{
+      async set(d){await setDoc(doc(c,id),JSON.parse(JSON.stringify(d)))},
+      async delete(){await deleteDoc(doc(c,id))}
+    }}
+  };
+}
+async function mergeLocalToCloud(uid){
+  const {collection,getDocs,doc,setDoc,deleteDoc}=fbMod.fs;
+  const c=collection(fbDb,'users',uid,'albums');
+  const snap=await getDocs(c);
+  const cloud=new Map();snap.docs.forEach(x=>cloud.set(x.id,x.data()));
+  let local={};try{local=JSON.parse(localStorage.getItem(LSKEY)||'{}')}catch(e){}
+  let tomb={};try{tomb=JSON.parse(localStorage.getItem('loop-album-deleted')||'{}')}catch(e){}
+  for(const[id,ts]of Object.entries(tomb)){
+    const cd=cloud.get(id);
+    if(cd&&(cd.updated||0)<=ts){await deleteDoc(doc(c,id));cloud.delete(id)}
+    if(!cd||(cd.updated||0)<=ts)delete tomb[id];
+  }
+  for(const[id,d]of Object.entries(local)){
+    if(tomb[id]&&(d.updated||0)<=tomb[id])continue;
+    const cd=cloud.get(id);
+    if(!cd||(d.updated||0)>(cd.updated||0))await setDoc(doc(c,id),JSON.parse(JSON.stringify(d)));
+  }
+  try{localStorage.setItem('loop-album-deleted',JSON.stringify(tomb))}catch(e){}
+}
+async function startCloud(user){
+  await mergeLocalToCloud(user.uid);
+  if(unsubSnap){try{unsubSnap()}catch(e){}unsubSnap=null}
+  localMode=false;col=cloudCol(user.uid);
+  unsubSnap=col.onSnapshot(applySnap,()=>{setSync(false,'☁ 同期エラー（端末内の控えで表示中）')});
+}
+async function initAuth(){
+  acctUI();
+  if(!FIREBASE_CONFIG)return;
+  try{
+    const appMod=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js');
+    const authMod=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js');
+    const fsMod=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js');
+    const app=appMod.initializeApp(FIREBASE_CONFIG);
+    fbAuth=authMod.getAuth(app);fbDb=fsMod.getFirestore(app);
+    fbMod={auth:authMod,fs:fsMod};
+    authMod.onAuthStateChanged(fbAuth,async user=>{
+      fbUser=user;acctUI();
+      if(user){try{await startCloud(user)}catch(e){setSync(false,'☁ 同期を開始できませんでした')}}
+      else startLocal();
+    });
+  }catch(e){/* オフライン等：ゲストのまま */}
+}
+function authErr(e){
+  const c=(e&&e.code)||'';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return 'メールアドレスかパスワードが違います。';
+  if(c.includes('email-already-in-use'))return 'そのメールアドレスは登録済みです。ログインしてください。';
+  if(c.includes('weak-password'))return 'パスワードは6文字以上にしてください。';
+  if(c.includes('invalid-email'))return 'メールアドレスの形が正しくありません。';
+  if(c.includes('network'))return '通信できませんでした。接続を確認してください。';
+  return 'うまくいきませんでした（'+c+'）。';
+}
+async function acctDialog(){
+  if(fbUser){
+    const ok=await confirmDlg('ログアウトしますか？',[],'アルバム構成はアカウントに保存されたままです。この端末にも控えが残ります。','ログアウト');
+    if(ok&&fbMod)await fbMod.auth.signOut(fbAuth);
+    return;
+  }
+  if(!fbMod){showMsg([{t:'まだ使えません',l:[],n:'通信できる状態で開き直してください。'}]);return}
+  const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  box.innerHTML='<div class="msgbox"><h3 style="margin:0 0 8px">ログイン／アカウント作成</h3>'
+    +'<p class="note" style="margin:0 0 10px">同期されるのはアルバム構成（ファイル名・並び順・ループ設定）だけです。写真・動画はアップロードされません。</p>'
+    +'<input id="acMail" type="email" placeholder="メールアドレス" autocomplete="email" style="width:100%;margin-bottom:8px">'
+    +'<input id="acPass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password" style="width:100%;margin-bottom:8px">'
+    +'<p class="note" id="acErr" style="margin:0 0 10px;color:var(--bad)"></p>'
+    +'<div class="brow2"><button class="btn pri" id="acLogin">ログイン</button><button class="btn" id="acSignup">アカウント作成</button></div>'
+    +'<div class="brow2" style="margin-top:8px"><button class="btn" id="acReset">パスワード再設定メール</button><button class="btn" id="acCancel">キャンセル</button></div></div>';
+  document.body.appendChild(box);
+  const err=m=>{$('#acErr').textContent=m};
+  const cred=()=>({mail:$('#acMail').value.trim(),pass:$('#acPass').value});
+  const done=()=>box.remove();
+  $('#acCancel').onclick=done;
+  $('#acLogin').onclick=async()=>{const{mail,pass}=cred();try{await fbMod.auth.signInWithEmailAndPassword(fbAuth,mail,pass);done()}catch(e){err(authErr(e))}};
+  $('#acSignup').onclick=async()=>{const{mail,pass}=cred();try{await fbMod.auth.createUserWithEmailAndPassword(fbAuth,mail,pass);done()}catch(e){err(authErr(e))}};
+  $('#acReset').onclick=async()=>{const{mail}=cred();if(!mail){err('メールアドレスを入力してください。');return}
+    try{await fbMod.auth.sendPasswordResetEmail(fbAuth,mail);err('再設定メールを送りました。')}catch(e){err(authErr(e))}};
+}
+const acctBtnEl=$('#acctBtn');if(acctBtnEl)acctBtnEl.onclick=acctDialog;
+initAuth();
 </script><script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
